@@ -74,8 +74,8 @@ function ramp(stops) {
   return t => { t = Math.max(0, Math.min(1, t)); const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i;
     return stops[i].map((c, k) => Math.round(lerp(c, stops[i + 1][k], u))); };
 }
-const VALUE = ramp([[232, 150, 74], [244, 226, 196], [214, 226, 238], [47, 95, 138]]);
-const ERR = ramp([[255, 253, 249], [232, 165, 90], [181, 101, 29], [31, 42, 55]]);
+const VALUE = ramp([[236, 128, 72], [110, 62, 46], [30, 52, 88], [72, 122, 204]]);
+const ERR = ramp([[16, 21, 29], [122, 64, 30], [236, 150, 72], [255, 232, 190]]);
 
 /* ---------- 1. animation ---------- */
 function Sim(root) {
@@ -87,24 +87,24 @@ function Sim(root) {
   function draw(L) {
     const cv = L.cv, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
-    c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#0d1219"; c.fillRect(0, 0, W, H);
     const sc = W / 5.6, cx = W / 2, gy = H - 18, s = L.s || [0, 0, +L.th.value, +L.om.value];
-    c.strokeStyle = "#c5cbd4"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 2.6 * sc, gy); c.lineTo(cx + 2.6 * sc, gy); c.stroke();
-    c.fillStyle = "#d1495b"; [-2.4, 2.4].forEach(x => c.fillRect(cx + x * sc - 1, gy - 10, 2, 14));
+    c.strokeStyle = "#3a4658"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 2.6 * sc, gy); c.lineTo(cx + 2.6 * sc, gy); c.stroke();
+    c.fillStyle = "#ff6b7d"; [-2.4, 2.4].forEach(x => c.fillRect(cx + x * sc - 1, gy - 10, 2, 14));
     const ch = 22, x = cx + s[0] * sc, py = gy - ch, Lp = Math.min(1.0 * sc, py - 12);
-    c.setLineDash([4, 4]); c.strokeStyle = "#d1495b"; c.lineWidth = 1.2;
+    c.setLineDash([4, 4]); c.strokeStyle = "#ff6b7d"; c.lineWidth = 1.2;
     [-THR, THR].forEach(a => { c.beginPath(); c.moveTo(x, py); c.lineTo(x + Lp * Math.sin(a), py - Lp * Math.cos(a)); c.stroke(); });
     c.setLineDash([]);
     const done = L.path && L.k >= L.path.length && L.s && term(L.s);
-    c.fillStyle = "#141c28"; c.fillRect(x - 0.25 * sc, py, 0.5 * sc, ch - 4);
-    c.strokeStyle = done ? "#d1495b" : "#2456a6"; c.lineWidth = 7; c.lineCap = "round";
+    c.fillStyle = "#e3e8ef"; c.fillRect(x - 0.25 * sc, py, 0.5 * sc, ch - 4);
+    c.strokeStyle = done ? "#ff6b7d" : "#7aa7ff"; c.lineWidth = 7; c.lineCap = "round";
     c.beginPath(); c.moveTo(x, py); c.lineTo(x + Lp * Math.sin(s[2]), py - Lp * Math.cos(s[2])); c.stroke();
-    c.fillStyle = "#141c28"; c.beginPath(); c.arc(x, py, 4, 0, 7); c.fill();
-    c.font = "14px 'IBM Plex Sans', 'Noto Sans TC', sans-serif"; c.fillStyle = "#141c28";
+    c.fillStyle = "#e3e8ef"; c.beginPath(); c.arc(x, py, 4, 0, 7); c.fill();
+    c.font = "14px 'IBM Plex Sans', 'Noto Sans TC', sans-serif"; c.fillStyle = "#e3e8ef";
     c.fillText(`第 ${L.k} 步　θ = ${f2(s[2])}　ω = ${f2(s[3])}`, 10, 20);
     if (L.path && L.k > 0) { const a = L.path[L.k - 1]; c.fillText(a ? "推右 →" : "← 推左", W - 70, 20); }
-    if (done) { c.fillStyle = "#d1495b"; c.font = "700 16px 'Noto Sans TC', sans-serif"; c.fillText(`第 ${L.k} 步倒下`, 10, 42); }
-    else if (L.path && L.k >= L.path.length) { c.fillStyle = "#2456a6"; c.font = "700 16px 'Noto Sans TC', sans-serif"; c.fillText(`撐滿 ${CAP} 步`, 10, 42); }
+    if (done) { c.fillStyle = "#ff6b7d"; c.font = "700 16px 'Noto Sans TC', sans-serif"; c.fillText(`第 ${L.k} 步倒下`, 10, 42); }
+    else if (L.path && L.k >= L.path.length) { c.fillStyle = "#7aa7ff"; c.font = "700 16px 'Noto Sans TC', sans-serif"; c.fillText(`撐滿 ${CAP} 步`, 10, 42); }
   }
   function prepare(L) {
     const s0 = [0, 0, +L.th.value, +L.om.value];
@@ -145,13 +145,13 @@ function PlaneMap(root, g, sim) {
       if (L === "true") col = VALUE(g.vstar[k] / 86.6);
       else if (L === "net") col = VALUE(g.vnet(c, k) / 86.6);
       else if (L === "err") col = ERR(Math.abs(g.vnet(c, k) - g.vstar[k]) / 60);
-      else col = g.crit[k] ? (g.regret(c, k) > 10 ? [192, 57, 43] : [205, 214, 224]) : [250, 247, 241];
+      else col = g.crit[k] ? (g.regret(c, k) > 10 ? [255, 107, 125] : [52, 66, 88]) : [18, 24, 33];
       img.data.set([...col, 255], p);
     }
     off.getContext("2d").putImageData(img, 0, 0);
-    key.innerHTML = L === "err" ? '<i style="background:linear-gradient(90deg,#ffffff,#e8a55a,#b5651d,#1f2a37)"></i><span>誤差 0</span><span>60 以上</span>'
-      : L === "wrong" ? '<i style="background:#cdd6e0;width:22px"></i><span>關鍵狀態，選對了</span><i style="background:#d1495b;width:22px"></i><span>關鍵狀態，選錯且損失超過 10</span>'
-      : '<i style="background:linear-gradient(90deg,#e8964a,#f4e2c4,#d6e2ee,#2f5f8a)"></i><span>價值 0</span><span>86.6（撐滿 200 步）</span>';
+    key.innerHTML = L === "err" ? '<i style="background:linear-gradient(90deg,#10151d,#7a401e,#ec9648,#ffe8be)"></i><span>誤差 0</span><span>60 以上</span>'
+      : L === "wrong" ? '<i style="background:#344258;width:22px"></i><span>關鍵狀態，選對了</span><i style="background:#ff6b7d;width:22px"></i><span>關鍵狀態，選錯且損失超過 10</span>'
+      : '<i style="background:linear-gradient(90deg,#ec8048,#6e3e2e,#1e3458,#487acc)"></i><span>價值 0</span><span>86.6（撐滿 200 步）</span>';
     root.querySelector("[data-k=net]").disabled = L === "true";
     computeStats(); draw();
   }
@@ -170,19 +170,19 @@ function PlaneMap(root, g, sim) {
   const X = (q, th) => q.x0 + q.w * (th - g.th0) / (g.th1 - g.th0), Y = (q, om) => q.y0 + q.h * (1 - (om - g.om0) / (g.om1 - g.om0));
   function draw() {
     const dpr = window.devicePixelRatio || 1, q = geo(); cv.width = q.W * dpr; cv.height = q.H * dpr;
-    const c = cv.getContext("2d"); c.scale(dpr, dpr); c.fillStyle = "#ffffff"; c.fillRect(0, 0, q.W, q.H);
+    const c = cv.getContext("2d"); c.scale(dpr, dpr); c.fillStyle = "#0d1219"; c.fillRect(0, 0, q.W, q.H);
     c.imageSmoothingEnabled = false; c.drawImage(off, q.x0, q.y0, q.w, q.h);
     c.save(); c.beginPath(); c.rect(q.x0, q.y0, q.w, q.h); c.clip();
-    c.setLineDash([5, 4]); c.strokeStyle = "#5a6472"; c.lineWidth = 1.2;
+    c.setLineDash([5, 4]); c.strokeStyle = "#8d98a8"; c.lineWidth = 1.2;
     for (const sgn of [1, -1]) { c.beginPath(); c.moveTo(X(q, g.th0), Y(q, (sgn * THR - g.th0) / TAU)); c.lineTo(X(q, g.th1), Y(q, (sgn * THR - g.th1) / TAU)); c.stroke(); }
     c.setLineDash([]); c.restore();
-    c.fillStyle = "#5a6472"; c.font = "12px 'IBM Plex Mono', monospace"; c.textAlign = "center";
+    c.fillStyle = "#8d98a8"; c.font = "12px 'IBM Plex Mono', monospace"; c.textAlign = "center";
     for (const t of [-0.2, -0.1, 0, 0.1, 0.2]) { const x = X(q, t); c.fillRect(x, q.y0 + q.h, 1, 5); c.fillText(t.toFixed(1), x, q.y0 + q.h + 18); }
     c.textAlign = "right"; for (const w of [-2, -1, 0, 1, 2]) { const y = Y(q, w); c.fillRect(q.x0 - 5, y, 5, 1); c.fillText(w, q.x0 - 8, y + 4); }
-    c.textAlign = "center"; c.fillStyle = "#141c28"; c.font = "13px 'Noto Sans TC', sans-serif";
+    c.textAlign = "center"; c.fillStyle = "#e3e8ef"; c.font = "13px 'Noto Sans TC', sans-serif";
     c.fillText("桿子角度 θ（rad）", q.x0 + q.w / 2, q.H - 6);
     c.save(); c.translate(14, q.y0 + q.h / 2); c.rotate(-Math.PI / 2); c.fillText("角速度 ω（rad/s）", 0, 0); c.restore();
-    if (pin) { const x = X(q, g.th(pin.i)), y = Y(q, g.om(pin.j)); c.lineWidth = 2.5; c.strokeStyle = "#fff"; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); c.strokeStyle = "#1f2a37"; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); }
+    if (pin) { const x = X(q, g.th(pin.i)), y = Y(q, g.om(pin.j)); c.lineWidth = 2.5; c.strokeStyle = "#000"; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); }
   }
   function cellAt(ev) {
     const r = cv.getBoundingClientRect(), q = geo(), px = ev.clientX - r.left, py = ev.clientY - r.top;
@@ -210,7 +210,7 @@ function PlaneMap(root, g, sim) {
 function Cut(root, g) {
   const sl = root.querySelector("[type=range]"), lab = root.querySelector(".thv"), svg = root.querySelector("svg"), out = root.querySelector(".out");
   const boxes = [...root.querySelectorAll("[data-cfg]")];
-  const COL = ["#e8a55a", "#b5651d", "#2f6fb0", "#e8a55a", "#b5651d", "#7a9a7e"], DASH = ["", "", "", "6 4", "6 4", "2 3"];
+  const COL = ["#f2b66d", "#e0782f", "#6aa6ff", "#f2b66d", "#e0782f", "#8fcf9c"], DASH = ["", "", "", "6 4", "6 4", "2 3"];
   sl.max = g.nth - 1;
   const W = 720, H = 360, m = { l: 46, r: 12, t: 12, b: 40 }, X = w => m.l + (W - m.l - m.r) * (w - g.om0) / (g.om1 - g.om0), Y = v => m.t + (H - m.t - m.b) * (1 - (v + 5) / 100);
   /* as in figs.py: a, b = medians of the network's value 0.3 to 0.8 rad/s inside and outside the border b;
@@ -226,14 +226,14 @@ function Cut(root, g) {
   }
   function render() {
     const i = sl.value | 0, th = g.th(i); lab.textContent = f2(th);
-    let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`;
-    for (const v of [0, 20, 40, 60, 80]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceff3"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5a6472">${v}</text>`;
-    for (const w of [-2, -1, 0, 1, 2]) s += `<text x="${X(w)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="#5a6472">${w}</text>`;
-    s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="#141c28">角速度 ω（rad/s）</text>`;
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#0d1219"/>`;
+    for (const v of [0, 20, 40, 60, 80]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1e2733"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#8d98a8">${v}</text>`;
+    for (const w of [-2, -1, 0, 1, 2]) s += `<text x="${X(w)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="#8d98a8">${w}</text>`;
+    s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="#e3e8ef">角速度 ω（rad/s）</text>`;
     const bs = [[g.lo[i], -1], [g.hi[i], 1]].filter(([b]) => !isNaN(b) && b > g.om0 + 0.05 && b < g.om1 - 0.05);
-    for (const [b] of bs) s += `<line x1="${X(b)}" x2="${X(b)}" y1="${m.t}" y2="${H - m.b}" stroke="#5a6472" stroke-dasharray="4 4"/>`;
+    for (const [b] of bs) s += `<line x1="${X(b)}" x2="${X(b)}" y1="${m.t}" y2="${H - m.b}" stroke="#8d98a8" stroke-dasharray="4 4"/>`;
     let d = ""; for (let j = 0; j < g.nom; j++) { const k = j * g.nth + i; d += (j ? "L" : "M") + X(g.om(j)).toFixed(1) + "," + Y(g.vstar[k]).toFixed(1); if (j < g.nom - 1) d += "H" + X(g.om(j + 1)).toFixed(1); }
-    s += `<path d="${d}" fill="none" stroke="#1f2a37" stroke-width="3.2"/>`;
+    s += `<path d="${d}" fill="none" stroke="#f4f6f9" stroke-width="3.2"/>`;
     const rows = [];
     boxes.forEach(bx => { if (!bx.checked) return; const c = +bx.dataset.cfg; let p = "";
       for (let j = 0; j < g.nom; j++) p += (j ? "L" : "M") + X(g.om(j)).toFixed(1) + "," + Y(g.vnet(c, j * g.nth + i)).toFixed(1);

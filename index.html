@@ -2,28 +2,29 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0b0f15">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>快要倒下的邊界，網路估得準嗎？｜林佳蓉</title>
 <meta name="description" content="CartPole 的價值函數在快要倒下的邊界會突然跳一下，ReLU 網路能不能估準？深度強化學習 Unit 6（DQN）每週問題的延伸實驗。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--desk:#eef0f3;--paper:#fff;--ink:#141c28;--mute:#5a6472;--rule:#dde1e7;--faint:#f1f3f6;--acc:#2456a6;--cliff:#d1495b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--serif:"Noto Serif TC",serif}
+:root{color-scheme:dark;--desk:#0b0f15;--paper:#121821;--card:#0f141c;--ink:#e3e8ef;--mute:#8d98a8;--rule:#253041;--faint:#18202b;--acc:#7aa7ff;--cliff:#ff6b7d;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--serif:"Noto Serif TC",serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--desk) radial-gradient(#cdd2d9 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:16px/1.8 var(--sans)}
+body{margin:0;background:var(--desk) radial-gradient(#1d2532 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:16px/1.8 var(--sans)}
 a{color:var(--acc);text-underline-offset:3px}
 img{max-width:100%;height:auto;display:block}
 .page{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,48px) clamp(10px,3vw,32px) 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:start}
 .toc{position:sticky;top:32px;font-size:14px;line-height:1.5}
 .toc p{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--mute);margin:8px 0 14px}
-.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid #c5cbd4}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
 .toc li{margin:0}
 .toc a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mute);text-decoration:none}
-.toc a span{font:500 12px/1.7 var(--mono);color:#9aa3af}
+.toc a span{font:500 12px/1.7 var(--mono);color:#5d6878}
 .toc a:hover{color:var(--ink)}
 .toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--acc)}.toc a.on span{color:var(--acc)}
-main{background:var(--paper);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 2px rgba(20,28,40,.04),0 12px 32px -18px rgba(20,28,40,.18);padding:clamp(24px,5vw,64px) clamp(18px,5vw,64px) 48px;counter-reset:sec}
+main{background:var(--paper);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 48px -24px rgba(0,0,0,.7);padding:clamp(24px,5vw,64px) clamp(18px,5vw,64px) 48px;counter-reset:sec}
 .kicker{font:500 12.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--acc);margin:0 0 14px;text-transform:uppercase}
 h1{text-wrap:balance;font:900 clamp(30px,4.6vw,44px)/1.25 var(--serif);letter-spacing:.01em;margin:0 0 10px}
 .by{font:13px/1.6 var(--mono);color:var(--mute);margin:0 0 26px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
@@ -41,7 +42,7 @@ p{margin:0 0 14px}
 ul,ol{margin:0 0 14px;padding-left:1.3em}
 li{margin-bottom:6px}li::marker{color:var(--mute)}
 figure{margin:16px 0}
-figure img{border:1px solid var(--rule);border-radius:4px;background:#fff}
+figure img{border:1px solid var(--rule);border-radius:4px;background:#fff;padding:6px}
 figcaption{font-size:13.5px;color:var(--mute);margin-top:8px}
 .tw{overflow-x:auto;margin:16px 0 20px}
 table{border-collapse:collapse;width:100%;font-size:14.5px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
@@ -54,29 +55,29 @@ tr:last-child td{border-bottom:0}
 .note{background:var(--faint);border-left:3px solid var(--acc);padding:14px 18px;margin:20px 0;font-size:15px}
 .note p:last-child{margin:0}
 code{font-family:var(--mono);font-size:.9em;background:var(--faint);padding:1px 5px;border-radius:3px}
-pre{background:#141c28;color:#dfe6f0;border-radius:6px;padding:16px 20px;overflow-x:auto;font-size:13.5px;line-height:1.7}
+pre{background:#080b10;border:1px solid var(--rule);color:#cfd8e3;border-radius:6px;padding:16px 20px;overflow-x:auto;font-size:13.5px;line-height:1.7}
 pre code{background:none;padding:0;color:inherit}
 .files{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.btn{font:500 13.5px/1 var(--mono);min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);background:#fff;display:inline-flex;align-items:center;text-decoration:none}
+.btn{font:500 13.5px/1 var(--mono);min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);background:transparent;display:inline-flex;align-items:center;text-decoration:none}
 .btn:hover{background:var(--faint)}
-.btn.on{background:var(--ink);color:#fff}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#0b0f15}
 .refs li{font-size:14.5px}
-.viz{background:#f8f9fb;border:1px solid var(--rule);border-radius:6px;padding:14px 16px 16px;margin:20px 0}
+.viz{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px 16px;margin:20px 0}
 .viz::before{content:"INTERACTIVE";display:block;font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--acc);margin:2px 0 12px}
 .viz .ctl{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14.5px}
-.viz select,.viz input[type=number]{font:14px var(--mono);padding:5px 8px;border-radius:4px;border:1px solid #c5cbd4;background:#fff;color:var(--ink)}
+.viz select,.viz input[type=number]{font:14px var(--mono);padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
 .viz input[type=number]{width:6.5em}
 .viz input[type=range]{accent-color:var(--acc)}
 .viz input[type=checkbox],.viz input[type=radio]{accent-color:var(--acc)}
-.viz button{font:500 13px var(--mono);padding:7px 12px;border-radius:4px;border:1px solid #9aa3af;background:#fff;color:var(--ink);cursor:pointer}
+.viz button{font:500 13px var(--mono);padding:7px 12px;border-radius:4px;border:1px solid #3a4658;background:var(--paper);color:var(--ink);cursor:pointer}
 .viz button:hover{border-color:var(--ink)}
-.viz button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.viz canvas,.viz svg{width:100%;display:block;border-radius:4px;background:#fff;border:1px solid var(--rule)}
+.viz button.on{background:var(--acc);border-color:var(--acc);color:#0b0f15}
+.viz canvas,.viz svg{width:100%;display:block;border-radius:4px;background:#0d1219;border:1px solid var(--rule)}
 .lane{margin-top:12px}.lane canvas{height:190px}
 .lane .out{font-size:13.5px;color:var(--mute);margin-top:6px;min-height:1.6em}
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:14px;align-items:start}
 #map canvas{aspect-ratio:1.15}
-.info{font-size:13.5px;line-height:1.75;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.info{font-size:13.5px;line-height:1.75;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
 .key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
 .key i{display:inline-block;width:120px;height:8px;border-radius:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:14px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--rule)}
@@ -168,7 +169,7 @@ footer{font:12.5px/1.6 var(--mono);color:var(--mute);border-top:1px solid var(--
 <div class="checks"><label><input type="checkbox" data-cfg="0" checked>每層 16 個，30,000 步</label><label><input type="checkbox" data-cfg="1" checked>每層 64 個，30,000 步</label><label><input type="checkbox" data-cfg="2" checked>每層 256 個，30,000 步</label><label><input type="checkbox" data-cfg="3">每層 16 個，1,000 步</label><label><input type="checkbox" data-cfg="4">每層 64 個，1,000 步</label><label><input type="checkbox" data-cfg="5">每層 64 個，5,000 步</label></div>
 <svg viewBox="0 0 720 360" role="img" aria-label="固定角度時，真正的價值和網路估的價值沿角速度的變化"></svg>
 <div class="out"></div>
-<p style="font-size:13px;color:var(--mute);margin:6px 0 0">黑線是真正的價值。拖動滑桿換角度，勾選要比較的網路。斜坡寬度是網路估的價值從 90% 掉到 10% 所跨的角速度，用網頁的格子算（間隔 0.0125 rad/s）。</p>
+<p style="font-size:13px;color:var(--mute);margin:6px 0 0">白線是真正的價值。拖動滑桿換角度，勾選要比較的網路。斜坡寬度是網路估的價值從 90% 掉到 10% 所跨的角速度，用網頁的格子算（間隔 0.0125 rad/s）。</p>
 </div>
 <details><summary>靜態圖（報告用）</summary><figure><img src="fig_width.png" alt="角度固定 0.15，沿角速度的價值曲線。真正的價值在 1.06 附近垂直掉下，三個網路都是斜坡" loading="lazy" width="1440" height="840"><figcaption>角度固定 θ = 0.15，沿角速度切一刀。黑線是真正的價值，三條彩色線是訓練 30,000 步的網路。</figcaption></figure></details>
 <p>斜坡寬度是網路估的價值從 90% 掉到 10% 所跨的角速度範圍。網路越大斜坡越陡，但不會變成垂直。懸崖兩側各 0.01 rad/s 的地方，真正的價值差了 80 以上，網路估出來的卻很接近。</p>
