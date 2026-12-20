@@ -6,86 +6,106 @@
 <title>快要倒下的邊界，網路估得準嗎？｜林佳蓉</title>
 <meta name="description" content="CartPole 的價值函數在快要倒下的邊界會突然跳一下，ReLU 網路能不能估準？深度強化學習 Unit 6（DQN）每週問題的延伸實驗。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fcfbf8,#15171a);--ink:light-dark(#2b2f33,#e6e3dd);--mute:light-dark(#6b7076,#a7a49e);--rule:light-dark(#e7e4de,#2c2f33);--panel:light-dark(#f3f1ec,#1d2024);--blue:light-dark(#5b7fa6,#86a6c8);--red:light-dark(#c07a6a,#d49a8b);--amber:light-dark(#cfa962,#dcbd80);--green:light-dark(#7a9a7e,#9cb79f)}
+:root{color-scheme:light;--desk:#eef0f3;--paper:#fff;--ink:#141c28;--mute:#5a6472;--rule:#dde1e7;--faint:#f1f3f6;--acc:#2456a6;--cliff:#d1495b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--serif:"Noto Serif TC",serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Figtree","Noto Sans TC",system-ui,sans-serif}
-a{color:var(--blue)}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--desk) radial-gradient(#cdd2d9 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:16px/1.8 var(--sans)}
+a{color:var(--acc);text-underline-offset:3px}
 img{max-width:100%;height:auto;display:block}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-nav div{max-width:880px;margin:0 auto;padding:10px max(5vw,16px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-nav b{font-weight:800}
-nav a{margin-left:auto;text-decoration:none;font-size:15px}
-main{max-width:880px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 80px}
-.kicker{color:var(--mute);font-size:15px;margin:0 0 8px}
-h1{font:800 clamp(32px,5vw,46px)/1.15 "Figtree","Noto Sans TC",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
-.lead{font-size:17.5px;margin:0 0 24px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin:0 0 12px}
-.figs div{border-top:3px solid var(--c);padding-top:8px}
-.figs strong{display:block;font:800 26px/1.15 "Figtree","Noto Sans TC",sans-serif}
-.figs span{font-size:14px;color:var(--mute)}
-h2{font:800 clamp(24px,3vw,30px)/1.25 "Figtree","Noto Sans TC",sans-serif;margin:56px 0 10px;display:flex;align-items:center;gap:12px}
-h2::before{content:"";width:16px;height:16px;border-radius:50%;border:4px solid var(--c,var(--ink));background:var(--bg);flex:none}
-h3{font:700 18px/1.5 "Noto Sans TC",sans-serif;margin:28px 0 6px}
-p{margin:0 0 12px}
-ul,ol{margin:0 0 12px;padding-left:1.3em}
-li{margin-bottom:4px}
-figure{margin:20px 0}
-figure img{border-radius:12px;border:1px solid var(--rule);background:#fffdf9}
-figcaption{font-size:14px;color:var(--mute);margin-top:8px}
-.tw{overflow-x:auto;margin:14px 0 18px}
-table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-th{font-weight:700;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
-th:first-child,td:first-child{text-align:left}
-.eq{background:var(--panel);border-radius:10px;padding:10px 16px;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;overflow-x:auto}
-.note{background:var(--panel);border-left:4px solid var(--c,var(--amber));border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.page{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,48px) clamp(10px,3vw,32px) 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:start}
+.toc{position:sticky;top:32px;font-size:14px;line-height:1.5}
+.toc p{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--mute);margin:8px 0 14px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid #c5cbd4}
+.toc li{margin:0}
+.toc a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mute);text-decoration:none}
+.toc a span{font:500 12px/1.7 var(--mono);color:#9aa3af}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--acc)}.toc a.on span{color:var(--acc)}
+main{background:var(--paper);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 2px rgba(20,28,40,.04),0 12px 32px -18px rgba(20,28,40,.18);padding:clamp(24px,5vw,64px) clamp(18px,5vw,64px) 48px;counter-reset:sec}
+.kicker{font:500 12.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--acc);margin:0 0 14px;text-transform:uppercase}
+h1{font:900 clamp(30px,4.6vw,44px)/1.25 var(--serif);letter-spacing:.01em;margin:0 0 10px}
+.by{font:13px/1.6 var(--mono);color:var(--mute);margin:0 0 26px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.lead{font-size:17px;margin:0 0 28px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 0 8px}
+.figs div{padding:14px 14px 12px;border-left:1px solid var(--rule)}.figs div:first-child{border-left:0;padding-left:0}
+.figs strong{display:block;font:600 24px/1.2 var(--mono);color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
+.figs div:nth-child(2) strong,.figs div:nth-child(3) strong{color:var(--cliff)}
+.figs span{font-size:13px;line-height:1.6;color:var(--mute);display:block}
+@media (max-width:760px){.figs strong{font-size:19px}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--rule)}}
+h2{counter-increment:sec;font:700 clamp(22px,2.8vw,27px)/1.35 var(--serif);margin:64px 0 14px;padding-top:18px;border-top:1px solid var(--rule);display:flex;align-items:baseline;gap:14px}
+h2::before{content:counter(sec,decimal-leading-zero);font:600 13px/1 var(--mono);color:var(--acc);letter-spacing:.06em;flex:none;transform:translateY(-3px)}
+h3{font:700 17px/1.5 var(--sans);margin:28px 0 6px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.3em}
+li{margin-bottom:6px}li::marker{color:var(--mute)}
+figure{margin:16px 0}
+figure img{border:1px solid var(--rule);border-radius:4px;background:#fff}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:8px}
+.tw{overflow-x:auto;margin:16px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap}
+td{border-bottom:1px solid var(--faint);font-family:var(--mono);font-size:14px}
+th{font:600 13px/1.4 var(--sans);color:var(--mute);border-bottom:1px solid var(--ink)}
+th:first-child,td:first-child{text-align:left;padding-left:0;font-family:var(--sans)}
+tr:last-child td{border-bottom:0}
+.eq{background:var(--faint);border-left:3px solid var(--acc);padding:12px 18px;margin:14px 0;font:14.5px/1.7 var(--mono);overflow-x:auto}
+.note{background:var(--faint);border-left:3px solid var(--acc);padding:14px 18px;margin:20px 0;font-size:15px}
 .note p:last-child{margin:0}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:5px}
-pre{background:var(--panel);border-radius:10px;padding:12px 16px;overflow-x:auto;font-size:14px;line-height:1.6}
-pre code{background:none;padding:0}
-.files{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-.btn{font:600 15px/1 "Figtree","Noto Sans TC",sans-serif;min-height:42px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
-.btn.on{background:var(--ink);color:var(--bg)}
-.refs li{font-size:15px}
-.viz{background:var(--panel);border-radius:16px;padding:16px;margin:18px 0}
-.viz .ctl{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:15px}
-.viz select,.viz input[type=number]{font:inherit;font-size:15px;padding:5px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:var(--faint);padding:1px 5px;border-radius:3px}
+pre{background:#141c28;color:#dfe6f0;border-radius:6px;padding:16px 20px;overflow-x:auto;font-size:13.5px;line-height:1.7}
+pre code{background:none;padding:0;color:inherit}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn{font:500 13.5px/1 var(--mono);min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);background:#fff;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:var(--faint)}
+.btn.on{background:var(--ink);color:#fff}
+.refs li{font-size:14.5px}
+.viz{background:#f8f9fb;border:1px solid var(--rule);border-radius:6px;padding:14px 16px 16px;margin:20px 0}
+.viz::before{content:"INTERACTIVE";display:block;font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--acc);margin:2px 0 12px}
+.viz .ctl{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14.5px}
+.viz select,.viz input[type=number]{font:14px var(--mono);padding:5px 8px;border-radius:4px;border:1px solid #c5cbd4;background:#fff;color:var(--ink)}
 .viz input[type=number]{width:6.5em}
-.viz button{font:600 14px "Figtree","Noto Sans TC",sans-serif;padding:7px 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-.viz button.on{background:var(--ink);color:var(--bg)}
-.viz canvas,.viz svg{width:100%;display:block;border-radius:10px;background:#fffdf9}
+.viz input[type=range]{accent-color:var(--acc)}
+.viz input[type=checkbox],.viz input[type=radio]{accent-color:var(--acc)}
+.viz button{font:500 13px var(--mono);padding:7px 12px;border-radius:4px;border:1px solid #9aa3af;background:#fff;color:var(--ink);cursor:pointer}
+.viz button:hover{border-color:var(--ink)}
+.viz button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.viz canvas,.viz svg{width:100%;display:block;border-radius:4px;background:#fff;border:1px solid var(--rule)}
 .lane{margin-top:12px}.lane canvas{height:190px}
-.lane .out{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.6em}
+.lane .out{font-size:13.5px;color:var(--mute);margin-top:6px;min-height:1.6em}
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:14px;align-items:start}
 #map canvas{aspect-ratio:1.15}
-.info{font-size:14px;line-height:1.7;background:var(--bg);border-radius:10px;padding:10px 12px}
-.key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
-.key i{display:inline-block;width:120px;height:10px;border-radius:5px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:12px;font-size:13px;color:var(--mute)}
-.stats b{display:block;font:800 22px/1.2 "Figtree",sans-serif;color:var(--ink)}
-.checks{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px}
-#cut .out table{width:auto;margin-top:6px}#cut .out td i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-details{margin:10px 0}summary{cursor:pointer;color:var(--mute);font-size:14px}
+.info{font-size:13.5px;line-height:1.75;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:120px;height:8px;border-radius:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:14px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--rule)}
+.stats>*{padding:10px 12px 0 0}
+.stats b{display:block;font:600 21px/1.2 var(--mono);color:var(--ink)}
+.checks{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;margin-bottom:10px}
+#cut .out table{width:auto;margin-top:8px;border-width:1px}#cut .out td i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details{margin:10px 0}summary{cursor:pointer;color:var(--mute);font:500 13px var(--mono)}
 @media (max-width:700px){.mapwrap{grid-template-columns:1fr}}
-footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-top:56px;padding-top:16px}
+@media (max-width:1000px){.page{grid-template-columns:1fr}.toc{display:none}}
+footer{font:12.5px/1.6 var(--mono);color:var(--mute);border-top:1px solid var(--rule);margin-top:56px;padding-top:16px}
 </style>
 </head>
 <body>
-<nav><div><b>林佳蓉 Jia-Rong Lin</b><a href="https://hcajl.github.io/portfolio/">個人網站 →</a></div></nav>
+<div class="page">
+<aside class="toc"><p>CONTENTS</p><ol><li><a href="#s1"><span>01</span>問題</a></li><li><a href="#s2"><span>02</span>方法</a></li><li><a href="#s3"><span>03</span>跳躍往前搬了一步</a></li><li><a href="#s4"><span>04</span>懸崖長什麼樣子</a></li><li><a href="#s5"><span>05</span>網路把懸崖抹成斜坡</a></li><li><a href="#s6"><span>06</span>誤差擠在懸崖上</a></li><li><a href="#s7"><span>07</span>訓練早期更嚴重</a></li><li><a href="#s8"><span>08</span>會不會選錯動作</a></li><li><a href="#s9"><span>09</span>還沒回答的事</a></li><li><a href="#s10"><span>10</span>完整數字</a></li><li><a href="#s11"><span>11</span>重現</a></li><li><a href="#s12"><span>12</span>參考文獻</a></li></ol></aside>
 <main>
-<p class="kicker">深度強化學習及其應用｜Unit 6 DQN 每週問題的延伸實驗｜2026 年 12 月</p>
+<p class="kicker">深度強化學習及其應用 · Unit 6 DQN · 每週問題延伸實驗</p>
 <h1>快要倒下的邊界，網路估得準嗎？</h1>
+<p class="by">林佳蓉　·　國立政治大學資訊科學系　·　2026.12</p>
 <p class="lead">DQN 能處理連續狀態，是因為神經網路會把相近的狀態估成相近的價值。可是在 CartPole 的桿子快要倒下的地方，兩個幾乎一樣的狀態，一個救得回來、一個救不回來，真正的價值差了八十以上。這個實驗用模擬算出真正的價值，再拿 Unit 6 的 QNetwork 去擬合，看網路在這條邊界上錯多少、會不會因此選錯動作。</p>
 <div class="figs">
-<div style="--c:var(--blue)"><strong>前一步</strong><span>價值的跳躍不在 θ = 0.2094，而在 θ + 0.02ω = 0.2094</span></div>
-<div style="--c:var(--red)"><strong>0.65 → 0.16</strong><span>懸崖被擬合成的斜坡寬度（rad/s），每層 16 → 256 個神經元</span></div>
-<div style="--c:var(--amber)"><strong>32 vs 2.5</strong><span>平均誤差：懸崖附近（佔 4.1%）vs 其他地方，每層 64 個神經元</span></div>
-<div style="--c:var(--green)"><strong>0%</strong><span>訓練完成後，關鍵狀態裡選錯且損失超過 10 的比例</span></div>
+<div><strong>前一步</strong><span>價值的跳躍不在 θ = 0.2094，而在 θ + 0.02ω = 0.2094</span></div>
+<div><strong>0.65 → 0.16</strong><span>懸崖被擬合成的斜坡寬度（rad/s），每層 16 → 256 個神經元</span></div>
+<div><strong>32 vs 2.5</strong><span>平均誤差：懸崖附近（佔 4.1%）vs 其他地方，每層 64 個神經元</span></div>
+<div><strong>0%</strong><span>訓練完成後，關鍵狀態裡選錯且損失超過 10 的比例</span></div>
 </div>
 
-<h2 style="--c:var(--blue)">問題</h2>
+<h2 id="s1">問題</h2>
 <p>Unit 6 第 6 頁比較表格法和函數近似：表格裡每個 (s, a) 是獨立的一格，改用神經網路後，所有狀態共用同一組參數 θ，在一個狀態學到的東西會改變相似狀態的預測。這件事背後的前提是「相似的狀態，價值也差不多」。</p>
 <p>第 19 頁 replay buffer 的第 3 列，下一個狀態的桿子角度是 0.212 rad，超過門檻 0.2094，所以 episode 結束。如果角度是 0.209 和 0.210 呢？對網路來說兩個輸入只差 0.001，一個還在門檻內，一個已經結束。ReLU 網路的輸出是連續函數，沒辦法在邊界上突然跳一下，所以我想到的可能是：網路會把邊界附近的價值抹平，在最需要精準判斷的地方估得最不準。這可以拆成兩個問題。</p>
 <ol>
@@ -93,7 +113,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <li>如果會跳，網路會錯多少？會不會因此選錯動作？</li>
 </ol>
 
-<h2 style="--c:var(--red)">方法</h2>
+<h2 id="s2">方法</h2>
 <h3>模擬器</h3>
 <p>照 CartPole-v1 的運動方程式另外寫了 C 程式（Euler 法，τ = 0.02 秒，角度門檻 12° = 0.20944 rad，位置門檻 2.4）。拿 1,000 個隨機狀態和 Gymnasium 官方的 CartPole 逐步比對，最大差距 1.2 × 10⁻⁷，是 Gymnasium 用單精度浮點數造成的捨入差。第 19 頁第 3 列的 s 推左，得到的 s′ 也和投影片一樣。</p>
 <h3>每個狀態最多能撐幾步</h3>
@@ -106,7 +126,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <li>訓練：直接拿真正的 Q* 做監督式回歸，平方誤差，Adam（學習率 10⁻³），batch 64，30,000 步，隨機種子 0。正確答案是直接給的，比 DQN 簡單，所以結果是網路表現的上限。</li>
 </ul>
 
-<h2 style="--c:var(--amber)">結果一：跳躍往前搬了一步</h2>
+<h2 id="s3">結果一：跳躍往前搬了一步</h2>
 <p>DQN 的 TD target 是 y = r + γ(1 − d)·max Q(s′, a′; θ⁻)。s′ 是終止狀態時 d = 1，所以網路在 0.210 這種終止狀態輸出什麼，從來不會被拿來算 target，也不會被訓練。終止那條線上的跳躍，由 d 負責。</p>
 <p>但跳躍沒有消失。CartPole 用 Euler 法更新，下一步的角度是 θₜ₊₁ = θₜ + 0.02ωₜ，這一步推左或推右只改變下一步的角速度，改不了下一步的角度。</p>
 <div class="tw"><table>
@@ -127,7 +147,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <p style="font-size:13px;color:var(--mute);margin:8px 0 0">小車從中央靜止開始。動作是用和實驗相同的搜尋找到的最好序列（前 10 步窮舉，之後接控制器），以 2/3 倍速播放。虛線是 ±12° 的門檻。</p>
 </div>
 
-<h2 style="--c:var(--green)">結果二：懸崖長什麼樣子</h2>
+<h2 id="s4">結果二：懸崖長什麼樣子</h2>
 <div class="viz needsdata" id="map">
 <div class="ctl">顯示 <select data-k="layer"><option value="true">真正的價值</option><option value="net">網路估的價值</option><option value="err">誤差</option><option value="wrong">選錯的動作</option></select>
 網路 <select data-k="net"><option value="0">每層 16 個，30,000 步</option><option value="1" selected>每層 64 個，30,000 步</option><option value="2">每層 256 個，30,000 步</option><option value="3">每層 16 個，1,000 步</option><option value="4">每層 64 個，1,000 步</option><option value="5">每層 64 個，5,000 步</option></select></div>
@@ -142,7 +162,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <li>分界是一條斜曲線，不是 θ = 0.2094 這條直線：θ = 0.15 時 ω 超過 1.065 就救不回來；θ = 0.209 時只要超過 0.022，剛好落在虛線 θ + 0.02ω = 0.2094 上。</li>
 </ul>
 
-<h2 style="--c:var(--blue)">結果三：網路把懸崖抹成斜坡</h2>
+<h2 id="s5">結果三：網路把懸崖抹成斜坡</h2>
 <div class="viz needsdata" id="cut">
 <div class="ctl">角度 θ = <b class="thv"></b><input type="range" min="0" value="0" style="flex:1;min-width:10em"><button data-th="0.15">0.15</button><button data-th="0.209">0.209</button><button data-th="-0.15">−0.15</button></div>
 <div class="checks"><label><input type="checkbox" data-cfg="0" checked>每層 16 個，30,000 步</label><label><input type="checkbox" data-cfg="1" checked>每層 64 個，30,000 步</label><label><input type="checkbox" data-cfg="2" checked>每層 256 個，30,000 步</label><label><input type="checkbox" data-cfg="3">每層 16 個，1,000 步</label><label><input type="checkbox" data-cfg="4">每層 64 個，1,000 步</label><label><input type="checkbox" data-cfg="5">每層 64 個，5,000 步</label></div>
@@ -157,12 +177,12 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <tr><td>每層 16 個</td><td>0.65</td><td>29.2 / 27.4</td><td>37.3</td><td>6.6</td><td>32%</td></tr><tr><td>每層 64 個</td><td>0.40</td><td>47.8 / 44.0</td><td>32.3</td><td>2.5</td><td>68%</td></tr><tr><td>每層 256 個</td><td>0.16</td><td>53.5 / 44.8</td><td>21.4</td><td>1.5</td><td>94%</td></tr><tr><td>每層 64 個，輸入正規化</td><td>0.36</td><td>40.3 / 36.3</td><td>31.1</td><td>2.2</td><td>81%</td></tr>
 </table></div>
 
-<h2 style="--c:var(--red)">結果四：誤差擠在懸崖上</h2>
+<h2 id="s6">結果四：誤差擠在懸崖上</h2>
 <p>在上面的平面選「誤差」就能看到這張圖，也可以換不同的網路。</p>
 <details><summary>靜態圖（報告用）</summary><figure><img src="fig_err.png" alt="整個平面上網路誤差的熱圖，誤差集中在兩條懸崖曲線上" loading="lazy" width="1440" height="1000"><figcaption>每層 64 個神經元的網路，|網路估的價值 − 真正的價值|，顏色越深越差。虛線是懸崖。</figcaption></figure></details>
 <p>把離懸崖 0.1 rad/s 以內當作「懸崖附近」，這一帶只佔切面的 4.1%。每層 64 個神經元的網路在這裡平均誤差 32，其他地方 2.5；誤差超過 20 的點有 68% 落在這裡，每層 256 個神經元時更集中，是 94%。網路越大，其他地方越準，錯的地方就越只剩懸崖。</p>
 
-<h2 style="--c:var(--amber)">結果五：訓練早期更嚴重</h2>
+<h2 id="s7">結果五：訓練早期更嚴重</h2>
 <p>在上面的切面勾選「1,000 步」和「5,000 步」的網路，就能比較訓練早期的樣子。</p>
 <details><summary>靜態圖（報告用）</summary><figure><img src="fig_steps.png" alt="同一個網路訓練 1,000、5,000、30,000 步的價值曲線，越早期越平" loading="lazy" width="1440" height="840"><figcaption>每層 64 個神經元的網路，分別訓練 1,000、5,000、30,000 步。</figcaption></figure></details>
 <div class="tw"><table>
@@ -171,7 +191,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 </table></div>
 <p>表中是斜坡寬度（rad/s）。網路先學變化慢的部分，變化急遽的部分最後才學到，和 Rahaman 等人（2019）說的 spectral bias 一致。DQN 一邊學一邊用自己的估計選動作，所以早期的估計特別重要。</p>
 
-<h2 style="--c:var(--green)">結果六：會不會選錯動作</h2>
+<h2 id="s8">結果六：會不會選錯動作</h2>
 <p>DQN 選動作只比較兩個輸出誰大，不看值本身準不準。把推左和推右的價值差超過 50 的狀態當作「關鍵狀態」（佔切面的 12.2%），在這些狀態裡算網路選錯、而且損失（最好動作的價值減去網路選的動作的價值）超過 10 的比例：</p>
 <div class="tw"><table>
 <tr><th>網路（神經元數）</th><th>1,000 步</th><th>5,000 步</th><th>30,000 步</th></tr>
@@ -180,7 +200,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <p>在上面的平面選「選錯的動作」，再換成 1,000 步的網路，就能看到選錯的狀態在哪裡。</p>
 <p>訓練完成後全部是 0%：價值被抹平，左右誰比較好大多還是對的。訓練 1,000 步時，每層 16 和 64 個神經元的網路分別有 8.8% 和 2.4% 選錯。我的推測是，動作之間的好壞順序在平面上變化得比較慢，比價值本身容易學，不過這點還沒有驗證。</p>
 
-<h2 style="--c:var(--blue)">還沒回答的事</h2>
+<h2 id="s9">還沒回答的事</h2>
 <ul>
 <li><b>真正的 DQN。</b>這裡直接拿正確答案訓練。DQN 的 target 用的是網路自己估的 Q(s′)，懸崖附近被抹平的值會變成前一步狀態的 target，誤差可能往外擴散。</li>
 <li><b>範圍。</b>只看了一個切面（小車靜止在中央）、一個環境，每種設定只用一個隨機種子。</li>
@@ -188,30 +208,32 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-
 <li><b>另一種做法。</b>Dong 等人（2020）用例子說明，即使狀態只有一維，最佳 Q 函數也可能比環境的動態複雜得多，所以改用學出來的環境模型往前看幾步。CartPole 的規則已知，往前看一步就能精確算出 θ + 0.02ω 會不會超過門檻，而這正是網路最容易估錯的地方。</li>
 </ul>
 
-<h2 style="--c:var(--red)">完整數字</h2>
+<h2 id="s10">完整數字</h2>
 <p>四種網路、三個訓練階段的所有指標，全部來自 <a href="code/metrics_final.json">metrics_final.json</a>。「懸崖附近」是離懸崖 0.1 rad/s 以內，「關鍵狀態選錯」是損失超過 10 的比例，「全部狀態選錯」的定義相同但不限關鍵狀態。</p>
 <div class="tw"><table>
 <tr><th>網路（神經元數）</th><th>訓練步數</th><th>斜坡寬度</th><th>±0.01 的估計</th><th>懸崖附近誤差</th><th>其他地方誤差</th><th>誤差 &gt; 20 的比例</th><th>其中落在懸崖附近</th><th>關鍵狀態選錯</th><th>全部狀態選錯</th></tr>
 <tr><td>每層 16 個</td><td>1,000</td><td>0.84</td><td>65.1 / 65.0</td><td>38.9</td><td>25.9</td><td>62.1%</td><td>6.2%</td><td>8.8%</td><td>1.08%</td></tr><tr><td>每層 16 個</td><td>5,000</td><td>0.87</td><td>38.4 / 37.7</td><td>39.3</td><td>14.5</td><td>29.4%</td><td>13.8%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 16 個</td><td>30,000</td><td>0.65</td><td>29.2 / 27.4</td><td>37.3</td><td>6.6</td><td>11.9%</td><td>32.5%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 64 個</td><td>1,000</td><td>0.87</td><td>62.6 / 62.1</td><td>38.7</td><td>18.0</td><td>37.3%</td><td>9.7%</td><td>2.4%</td><td>0.29%</td></tr><tr><td>每層 64 個</td><td>5,000</td><td>0.75</td><td>39.3 / 38.1</td><td>38.5</td><td>8.9</td><td>18.0%</td><td>22.7%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 64 個</td><td>30,000</td><td>0.40</td><td>47.8 / 44.0</td><td>32.3</td><td>2.5</td><td>5.7%</td><td>68.1%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 256 個</td><td>1,000</td><td>0.86</td><td>43.3 / 42.4</td><td>39.2</td><td>14.9</td><td>32.2%</td><td>12.3%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 256 個</td><td>5,000</td><td>0.61</td><td>44.6 / 42.7</td><td>35.7</td><td>4.3</td><td>8.9%</td><td>45.9%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 256 個</td><td>30,000</td><td>0.16</td><td>53.5 / 44.8</td><td>21.4</td><td>1.5</td><td>2.3%</td><td>94.4%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 64 個，輸入正規化</td><td>1,000</td><td>0.88</td><td>41.3 / 40.8</td><td>40.0</td><td>17.5</td><td>42.8%</td><td>9.7%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 64 個，輸入正規化</td><td>5,000</td><td>0.65</td><td>40.9 / 39.1</td><td>37.6</td><td>8.9</td><td>13.9%</td><td>29.3%</td><td>0.0%</td><td>0.00%</td></tr><tr><td>每層 64 個，輸入正規化</td><td>30,000</td><td>0.36</td><td>40.3 / 36.3</td><td>31.1</td><td>2.2</td><td>4.6%</td><td>81.2%</td><td>0.0%</td><td>0.00%</td></tr>
 </table></div>
 
-<h2 style="--c:var(--amber)">重現</h2>
+<h2 id="s11">重現</h2>
 <div class="files"><a class="btn on" href="cartpole-cliff-code.zip" download>下載程式與數字（zip）</a><a class="btn" href="code/README.md">README</a><a class="btn" href="code/surv.c">surv.c</a><a class="btn" href="code/fit2.py">fit2.py</a><a class="btn" href="code/figs.py">figs.py</a></div>
 <pre><code>gcc -O3 -o surv surv.c -lm
 echo "0 0 0.209 0" | ./surv 200 10   # 印出 2 200
 python3 fit2.py                      # 真正的 Q 值與四個網路，2 核心 CPU 約 2 分鐘
 python3 figs.py                      # 四張圖和 metrics_final.json</code></pre>
 <p>需要 gcc、Python 3、numpy、PyTorch、matplotlib。這份程式在另一個環境從頭重跑過一次，metrics_final.json 的 115 個數字完全相同。</p>
-<div class="note" style="--c:var(--blue)"><p>問題是我在上課講到 Unit 6 第 6 頁和第 19 頁時想到的。模擬器、搜尋和網路訓練的程式是和 Claude 討論後由它協助撰寫，結果的解讀、哪些有數據支持、哪些只是推測，是我們一起整理的。</p></div>
+<div class="note"><p>問題是我在上課講到 Unit 6 第 6 頁和第 19 頁時想到的。模擬器、搜尋和網路訓練的程式是和 Claude 討論後由它協助撰寫，結果的解讀、哪些有數據支持、哪些只是推測，是我們一起整理的。</p></div>
 
-<h2 style="--c:var(--green)">參考文獻</h2>
+<h2 id="s12">參考文獻</h2>
 <ol class="refs">
 <li>Rahaman, N., et al. (2019). On the Spectral Bias of Neural Networks. <i>ICML 2019</i>, PMLR 97, 5301–5310.</li>
 <li>Dong, K., Luo, Y., Yu, T., Finn, C., &amp; Ma, T. (2020). On the Expressivity of Neural Networks for Deep Reinforcement Learning. <i>ICML 2020</i>, PMLR 119, 2627–2637.</li>
 <li>Mnih, V., et al. (2015). Human-Level Control Through Deep Reinforcement Learning. <i>Nature</i>, 518(7540), 529–533.</li>
 </ol>
-<footer>林佳蓉｜國立政治大學資訊科學系　·　<a href="https://hcajl.github.io/portfolio/">個人網站</a></footer>
+<footer>林佳蓉　·　國立政治大學資訊科學系　·　2026.12</footer>
 </main>
+</div>
 <script src="viz.js"></script>
+<script>(()=>{const L=[...document.querySelectorAll('.toc a')],H=L.map(a=>document.querySelector(a.getAttribute('href')));const f=()=>{let k=0;H.forEach((h,i)=>{if(h.getBoundingClientRect().top<innerHeight*.35)k=i});L.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})();</script>
 </body>
 </html>
