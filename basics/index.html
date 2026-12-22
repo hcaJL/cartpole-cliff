@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b0f15">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀投影片之前的神經網路基礎｜林佳蓉</title>
+<meta name="description" content="深度強化學習 Unit 5 到 Unit 9 用到的神經網路基礎：梯度下降、ReLU、反向傳播、mini-batch、softmax、期望值與變異數，每一節都有手算的例子。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--desk:#0b0f15;--paper:#121821;--card:#0f141c;--ink:#e3e8ef;--mute:#8d98a8;--rule:#253041;--faint:#18202b;--acc:#7aa7ff;--cliff:#ff6b7d;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--serif:"Noto Serif TC",serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--desk) radial-gradient(#1d2532 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:16px/1.8 var(--sans)}
+a{color:var(--acc);text-underline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+.page{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,48px) clamp(10px,3vw,32px) 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:start}
+.toc{position:sticky;top:32px;font-size:14px;line-height:1.5}
+.toc p{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--mute);margin:8px 0 14px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+.toc li{margin:0}
+.toc a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mute);text-decoration:none}
+.toc a span{font:500 12px/1.7 var(--mono);color:#5d6878}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--acc)}.toc a.on span{color:var(--acc)}
+main{background:var(--paper);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 48px -24px rgba(0,0,0,.7);padding:clamp(24px,5vw,64px) clamp(18px,5vw,64px) 48px;counter-reset:sec}
+.kicker{font:500 12.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--acc);margin:0 0 14px;text-transform:uppercase}
+h1{text-wrap:balance;font:900 clamp(30px,4.6vw,44px)/1.25 var(--serif);letter-spacing:.01em;margin:0 0 10px}
+.by{font:13px/1.6 var(--mono);color:var(--mute);margin:0 0 26px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.lead{font-size:17px;margin:0 0 28px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 0 8px}
+.figs div{padding:14px 14px 12px;border-left:1px solid var(--rule)}.figs div:first-child{border-left:0;padding-left:0}
+.figs strong{display:block;font:600 clamp(17px,1.9vw,24px)/1.2 var(--mono);white-space:nowrap;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
+.figs div:nth-child(2) strong,.figs div:nth-child(3) strong{color:var(--cliff)}
+.figs span{font-size:13px;line-height:1.6;color:var(--mute);display:block}
+@media (max-width:760px){.figs strong{font-size:19px;white-space:normal}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--rule)}}
+h2{counter-increment:sec;font:700 clamp(22px,2.8vw,27px)/1.35 var(--serif);margin:64px 0 14px;padding-top:18px;border-top:1px solid var(--rule);display:flex;align-items:baseline;gap:14px}
+h2::before{content:counter(sec,decimal-leading-zero);font:600 13px/1 var(--mono);color:var(--acc);letter-spacing:.06em;flex:none;transform:translateY(-3px)}
+h3{font:700 17px/1.5 var(--sans);margin:28px 0 6px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.3em}
+li{margin-bottom:6px}li::marker{color:var(--mute)}
+figure{margin:16px 0}
+figure img{border:1px solid var(--rule);border-radius:4px;background:#fff;padding:6px}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:8px}
+.tw{overflow-x:auto;margin:16px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap}
+td{border-bottom:1px solid var(--faint);font-family:var(--mono);font-size:14px}
+th{font:600 13px/1.4 var(--sans);color:var(--mute);border-bottom:1px solid var(--ink)}
+th:first-child,td:first-child{text-align:left;padding-left:0;font-family:var(--sans)}
+tr:last-child td{border-bottom:0}
+.eq{background:var(--faint);border-left:3px solid var(--acc);padding:12px 18px;margin:14px 0;font:14.5px/1.7 var(--mono);overflow-x:auto}
+.note{background:var(--faint);border-left:3px solid var(--acc);padding:14px 18px;margin:20px 0;font-size:15px}
+.note p:last-child{margin:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--faint);padding:1px 5px;border-radius:3px}
+pre{background:#080b10;border:1px solid var(--rule);color:#cfd8e3;border-radius:6px;padding:16px 20px;overflow-x:auto;font-size:13.5px;line-height:1.7}
+pre code{background:none;padding:0;color:inherit}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn{font:500 13.5px/1 var(--mono);min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);background:transparent;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:var(--faint)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#0b0f15}
+.refs li{font-size:14.5px}
+.viz{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px 16px;margin:20px 0}
+.viz::before{content:"INTERACTIVE";display:block;font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--acc);margin:2px 0 12px}
+.viz .ctl{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14.5px}
+.viz select,.viz input[type=number]{font:14px var(--mono);padding:5px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.viz input[type=number]{width:6.5em}
+.viz input[type=range]{accent-color:var(--acc)}
+.viz input[type=checkbox],.viz input[type=radio]{accent-color:var(--acc)}
+.viz button{font:500 13px var(--mono);padding:7px 12px;border-radius:4px;border:1px solid #3a4658;background:var(--paper);color:var(--ink);cursor:pointer}
+.viz button:hover{border-color:var(--ink)}
+.viz button.on{background:var(--acc);border-color:var(--acc);color:#0b0f15}
+.viz canvas,.viz svg{width:100%;display:block;border-radius:4px;background:#0d1219;border:1px solid var(--rule)}
+.lane{margin-top:12px}.lane canvas{height:190px}
+.lane .out{font-size:13.5px;color:var(--mute);margin-top:6px;min-height:1.6em}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:14px;align-items:start}
+#map canvas{aspect-ratio:1.15}
+.info{font-size:13.5px;line-height:1.75;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:120px;height:8px;border-radius:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:14px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--rule)}
+.stats>*{padding:10px 12px 0 0}
+.stats b{display:block;font:600 21px/1.2 var(--mono);color:var(--ink)}
+.checks{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;margin-bottom:10px}
+#cut .out table{width:auto;margin-top:8px;border-width:1px}#cut .out td i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details{margin:10px 0}summary{cursor:pointer;color:var(--mute);font:500 13px var(--mono)}
+@media (max-width:700px){.mapwrap{grid-template-columns:1fr}}
+@media (max-width:1000px){.page{grid-template-columns:1fr}.toc{display:none}}
+footer{font:12.5px/1.6 var(--mono);color:var(--mute);border-top:1px solid var(--rule);margin-top:56px;padding-top:16px}
+</style>
+</head>
+<body>
+<div class="page">
+<aside class="toc"><p>CONTENTS</p><ol><li><a href="#s1"><span>01</span>梯度下降</a></li><li><a href="#s2"><span>02</span>神經網路的一層</a></li><li><a href="#s3"><span>03</span>反向傳播</a></li><li><a href="#s4"><span>04</span>mini-batch</a></li><li><a href="#s5"><span>05</span>softmax 與 log 機率</a></li><li><a href="#s6"><span>06</span>期望值與變異數</a></li><li><a href="#s7"><span>07</span>連到投影片</a></li></ol></aside>
+<main>
+<p class="kicker">深度強化學習及其應用 · Unit 5–9 · 先備知識補充</p>
+<h1>讀投影片之前的神經網路基礎</h1>
+<p class="by">林佳蓉　·　國立政治大學資訊科學系　·　2026.12</p>
+<p class="lead">Unit 6 到 Unit 9 一直在「更新 θ」：DQN 讓 loss 變小，REINFORCE 和 Actor-Critic 讓 J(θ) 變大，PPO 一批資料重複用好幾個 epoch。這些更新背後都是同一套工具，也就是梯度下降、神經網路、反向傳播和 mini-batch。投影片把它們當成已知，這一頁用幾個能手算的數字把它們補起來，每一節最後都寫出它在投影片的哪裡用到。</p>
+
+<h2 id="s1">梯度下降</h2>
+<p><b>沿著斜率的反方向走一小步。</b>想讓一個函數變小，又不知道最低點在哪，只要知道目前位置的斜率，就往下坡的方向走一小步，重複很多次。以 f(w) = (w − 3)² 為例，斜率是 f′(w) = 2(w − 3)，更新規則是</p>
+<div class="eq">w ← w − lr · f′(w)</div>
+<p>lr 是學習率，決定每一步走多遠。從 w = 0 出發，lr = 0.1 時每一步都更接近 3，f 一路變小。lr = 1.1 時第一步就跨過頭，跳到 6.6，之後在 3 的兩側越跳越遠，f 反而越來越大。</p>
+<div class="tw"><table>
+<tr><th>步數</th><th>w（lr = 0.1）</th><th>f(w)</th><th>w（lr = 1.1）</th><th>f(w)</th></tr>
+<tr><td>0</td><td>0</td><td>9</td><td>0</td><td>9</td></tr>
+<tr><td>1</td><td>0.6</td><td>5.76</td><td>6.6</td><td>12.96</td></tr>
+<tr><td>2</td><td>1.08</td><td>3.69</td><td>−1.32</td><td>18.66</td></tr>
+<tr><td>3</td><td>1.464</td><td>2.36</td><td>8.184</td><td>26.87</td></tr>
+</table></div>
+<p><b>參數很多時，每個參數各自走一步。</b>神經網路有幾千個權重，把它們排成向量 θ，對 loss 𝓛 的偏微分排成梯度 ∇θ𝓛，更新就是 θ ← θ − lr · ∇θ𝓛。每個權重都依自己的那一項斜率移動。</p>
+<p><b>在投影片裡。</b>Unit 6 的 DQN 用梯度下降讓平方 TD error 變小，第 5 部分畫出 lr 太大時沿著 θ₂ 發散的樣子，就是上表右半邊的情形。Unit 7 要讓 J(θ) 變大，所以改成梯度上升 θ ← θ + α∇θJ。PyTorch 的 optimizer 只會往下走，所以程式把 loss 寫成 −J，往下走等於往上走。</p>
+
+<h2 id="s2">神經網路的一層</h2>
+<p><b>一層是線性組合加上 ReLU。</b><code>nn.Linear(4, 64)</code> 把 4 個輸入各乘上權重再加上偏差，得到 64 個數 z = Wx + b，接著 <code>nn.ReLU()</code> 把負數變成 0，也就是 max(0, z)。如果沒有 ReLU，兩層線性疊起來還是一個線性函數，網路就只能畫直線或平面。ReLU 讓網路可以分段彎折，才能擬合價值函數這種彎曲的形狀。</p>
+<p><b>參數有幾個。</b>每一層的權重數是「輸入數 × 輸出數 + 輸出數」，最後一項是偏差。例如 CartPole 的第 1 層是 4 × 64 + 64 = 320，第 2 層是 64 × 64 + 64 = 4,160。</p>
+<div class="tw"><table>
+<tr><th>網路</th><th>第 1 層</th><th>第 2 層</th><th>輸出層</th><th>合計</th></tr>
+<tr><td>CartPole，4 → 64 → 64 → 2</td><td>320</td><td>4,160</td><td>130</td><td>4,610</td></tr>
+<tr><td>Lunar Lander，8 → 64 → 64 → 4（Unit 6）</td><td>576</td><td>4,160</td><td>260</td><td>4,996</td></tr>
+</table></div>
+<p>θ 指的就是這幾千個數。Unit 6 說「表格裡每個 (s, a) 是獨立的一格」，而網路的每個權重同時影響所有狀態的輸出，這就是泛化的來源，也是<a href="../">懸崖實驗</a>裡網路把懸崖抹平的原因。</p>
+
+<h2 id="s3">反向傳播：loss.backward() 在算什麼</h2>
+<p><b>用一個 ReLU 單元手算一次。</b>網路只有一個輸入 x、一個 ReLU 單元 u = max(0, w₁x) 和一個輸出 Q = w₂u，loss 是 𝓛 = (y − Q)²。取 x = 2、w₁ = 0.5、w₂ = 3、目標 y = 5。往前算一次（forward），u = 1、Q = 3、δ = y − Q = 2、𝓛 = 4。</p>
+<p><b>往回算是連鎖律。</b>backward 從 loss 開始往輸入的方向走，每經過一層，就把上一層傳下來的梯度乘上這一層自己的斜率。</p>
+<div class="tw"><table>
+<tr><th>要算的梯度</th><th>上一層傳下來的 × 這一層的斜率</th><th>值</th></tr>
+<tr><td>∂𝓛/∂Q</td><td>−2δ</td><td>−4</td></tr>
+<tr><td>∂𝓛/∂w₂</td><td>∂𝓛/∂Q × u</td><td>−4 × 1 = −4</td></tr>
+<tr><td>∂𝓛/∂u</td><td>∂𝓛/∂Q × w₂</td><td>−4 × 3 = −12</td></tr>
+<tr><td>∂𝓛/∂w₁</td><td>∂𝓛/∂u × ReLU 的斜率 × x</td><td>−12 × 1 × 2 = −24</td></tr>
+</table></div>
+<p>ReLU 的斜率在輸入大於 0 時是 1，小於 0 時是 0。這裡 w₁x = 1 &gt; 0，所以梯度可以穿過去；如果輸入是負的，這個單元就不會把任何梯度往回傳，它前面的權重這一步也不會被更新。</p>
+<p><b>PyTorch 的三個呼叫。</b><code>loss.backward()</code> 做的就是上表，把 −4 和 −24 分別加進 w₂ 和 w₁ 的 <code>.grad</code>。因為它是「加進去」而不是覆蓋，所以每次都要先 <code>optimizer.zero_grad()</code> 清成 0。最後 <code>optimizer.step()</code> 用梯度更新權重，以 lr = 0.01 的一般梯度下降為例：</p>
+<div class="eq">w₁ = 0.5 − 0.01 × (−24) = 0.74　　w₂ = 3 − 0.01 × (−4) = 3.04　　新的 Q = 3.04 × max(0, 0.74 × 2) = 4.50</div>
+<p>Q 從 3 變成 4.50，更接近目標 5。Unit 6 用的是 Adam，它會依每個權重最近的梯度調整步長，但方向的來源一樣是 backward 算出的 <code>.grad</code>。</p>
+<p><b>在投影片裡。</b>Unit 6 第 3 部分的 δ² 梯度、第 5 部分的 <code>zero_grad → backward → clip → step</code>，以及 Unit 7 到 Unit 9 每一個 <code>loss.backward()</code>，算的都是這件事。我在 Unit 6 投影片加了一頁同樣的手算。</p>
+
+<h2 id="s4">mini-batch：一次用一小批資料</h2>
+<p><b>平均 loss 的梯度等於梯度的平均。</b>一批 B 筆資料的 loss 是每筆 loss 的平均，所以它的梯度就是每筆梯度的平均。只用一筆資料，梯度的方向很隨機；用全部資料又太慢。一小批是兩者之間的折衷，B 越大，平均出來的方向越穩定。</p>
+<div class="eq">∇θ (1/B) Σᵢ 𝓛ᵢ = (1/B) Σᵢ ∇θ 𝓛ᵢ</div>
+<p><b>在投影片裡。</b>Unit 6 從 replay buffer 抽 64 筆組成一批。Unit 9 的 PPO 把收集到的一整批資料切成幾個 mini-batch，每個 epoch 把全部 mini-batch 各用一次，重複好幾個 epoch。</p>
+
+<h2 id="s5">softmax 與 log 機率</h2>
+<p><b>softmax 把任意實數變成機率。</b>策略網路的最後一層輸出每個動作一個數，叫做 logit。softmax 先取指數讓它們變正，再除以總和讓它們加起來是 1。兩個動作的 logit 是 (2, 1) 時：</p>
+<div class="eq">p(右) = e² / (e² + e¹) = 0.731　　p(左) = e¹ / (e² + e¹) = 0.269</div>
+<p><b>log 機率對 logit 的梯度很簡單。</b>選到的動作那一格是 1 減自己的機率，其他格是負的機率。選右時是 (1 − 0.731, −0.269) = (0.269, −0.269)，選左時是 (−0.731, 0.731)。這就是 Unit 7 的 score 在輸出層的樣子：選到的動作 logit 往上推，其他動作往下拉。用機率加權平均，0.731 × (0.269, −0.269) + 0.269 × (−0.731, 0.731) = (0, 0)，對應 Unit 7 的「score 的平均是 0」。</p>
+<p><b>在投影片裡。</b>Unit 7 第 1 部分的 softmax 策略、第 3 部分的 score，以及 Unit 8 和 Unit 9 的 <code>log_prob</code>。</p>
+
+<h2 id="s6">期望值與變異數</h2>
+<p><b>期望值是用機率加權的平均，變異數是離平均多遠的平方再加權平均。</b>以 Unit 8 的兩個動作為例，右的機率 0.7、更新量 0.9，左的機率 0.3、更新量 −0.7。</p>
+<div class="eq">E = 0.7 × 0.9 + 0.3 × (−0.7) = 0.42　　Var = 0.7 × (0.9 − 0.42)² + 0.3 × (−0.7 − 0.42)² = 0.5376</div>
+<p>期望值決定平均往哪裡走，變異數決定每一次離這個方向多遠。變異數越大，要平均越多個 episode 才能看出真正的方向。<b>在投影片裡。</b>Unit 8 的 baseline 不改變期望值，只把變異數從 0.5376 降到 0.1344。Unit 9 的 GAE 用 λ 在偏差和變異數之間取捨。</p>
+
+<h2 id="s7">連到投影片</h2>
+<div class="tw"><table>
+<tr><th>概念</th><th>這一頁</th><th>投影片第一次用到</th></tr>
+<tr><td>梯度下降、學習率</td><td>第 1 節</td><td>Unit 6 第 3 部分（Q network 以梯度下降更新）</td></tr>
+<tr><td>Linear、ReLU、參數個數</td><td>第 2 節</td><td>Unit 6 第 3 部分（QNetwork 的程式）</td></tr>
+<tr><td>backward、zero_grad、step</td><td>第 3 節</td><td>Unit 6 第 5 部分（update 函式）</td></tr>
+<tr><td>mini-batch、epoch</td><td>第 4 節</td><td>Unit 6 第 4 部分（replay loop）、Unit 9 第 1 部分</td></tr>
+<tr><td>softmax、logit、log 機率</td><td>第 5 節</td><td>Unit 7 第 1 部分</td></tr>
+<tr><td>期望值、變異數</td><td>第 6 節</td><td>Unit 7 第 2 部分（J(θ) 是期望值）、Unit 8 第 1 部分</td></tr>
+</table></div>
+<footer>林佳蓉　·　國立政治大學資訊科學系　·　2026.12　·　<a href="../">CartPole 懸崖實驗</a></footer>
+
+</main>
+</div>
+<script>(()=>{const L=[...document.querySelectorAll('.toc a')],H=L.map(a=>document.querySelector(a.getAttribute('href')));const f=()=>{let k=0;H.forEach((h,i)=>{if(h.getBoundingClientRect().top<innerHeight*.35)k=i});L.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})();</script>
+</body>
+</html>
